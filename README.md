@@ -4,7 +4,7 @@
 
 TokenTrim is a free web app that tells engineering teams how much they could save on their LLM API bill. You describe your workload (in a form, or in plain English), and TokenTrim shows what you spend today, which cheaper models still meet your quality bar, which pricing levers you're missing (prompt caching, batch pricing, routing, committed capacity), and your potential monthly and annual savings. It's built for the engineer or founder who picked one model at launch, never revisited it, and now watches the API bill grow every month.
 
-**Live app:** _coming soon: https://tokentrim.vercel.app_ <!-- TODO: replace with the real deployed URL -->
+**Live app:** https://tokentrim-brown.vercel.app/
 **Demo video:** _coming soon_ <!-- TODO: add Loom / YouTube link -->
 
 ---
@@ -63,7 +63,7 @@ The reasons for each choice are in [ARCHITECTURE.md](./ARCHITECTURE.md).
 ### Install and run locally
 
 ```bash
-git clone https://github.com/<your-username>/tokentrim.git
+git clone https://github.com/gerejakajal207/tokentrim.git
 cd tokentrim
 npm install
 cp .env.example .env.local   # then fill in the values (see below)
