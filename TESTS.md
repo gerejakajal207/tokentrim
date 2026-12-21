@@ -22,5 +22,13 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 3 | `src/lib/format.test.ts` | rejects NaN and Infinity instead of printing them | `formatUSD` refuses bad numbers |
 | 4 | `src/lib/format.test.ts` | multiplies a monthly amount by 12 | `toAnnual` |
 | 5 | `src/app/api/health/route.test.ts` | responds 200 with { status: 'ok' } as JSON | `GET /api/health` health-check route |
+| 6 | `src/lib/pricing.test.ts` | has positive, finite input and output prices for every model | price table: no zero, negative or NaN prices |
+| 7 | `src/lib/pricing.test.ts` | prices cached input below normal input, and cache writes at or above it | price table: cache prices are consistent |
+| 8 | `src/lib/pricing.test.ts` | stores batch / off-peak discounts as a fraction between 0 and 1 | price table: discounts typed as 0.5, not 50 |
+| 9 | `src/lib/pricing.test.ts` | has unique model IDs | price table: no duplicate IDs |
+| 10 | `src/lib/pricing.test.ts` | covers all six providers, each with a flagship that costs more than its smallest model | price table: all 6 providers present, tiers not swapped |
+| 11 | `src/lib/pricing.test.ts` | records a source URL and a check date for every model | price table: every price traces to a source |
+| 12 | `src/lib/pricing.test.ts` | returns the model for a known ID | `getModel` lookup |
+| 13 | `src/lib/pricing.test.ts` | throws on an unknown ID instead of returning undefined | `getModel` fails loudly on typos |
 | | _TODO_ `src/lib/engine/*.test.ts` | _cost engine tests (5+)_ | _current cost, downgrade, caching, batch, routing, commitment, no double-counting_ |
 | | _TODO_ `src/lib/intake/*.test.ts` | _LLM output validation tests (2+)_ | _valid JSON passes, invalid/missing fields rejected, fallback_ |
