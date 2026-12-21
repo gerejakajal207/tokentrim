@@ -30,11 +30,11 @@ The brief arrived on 2026-12-18 and the deadline is 2026-12-24, so Day 1 is 2026
 **Tomorrow:** Look up official prices for flagship, mid and small models from 6 providers and record them in `pricing.ts` and PRICING_SOURCES.md. Build the cost engine as pure functions with 5+ tests, including one that proves levers aren't double-counted.
 
 ## Day 4 — 2026-12-21
-**Hours worked:**
-**Shipped today:**
-**Learned:**
-**Stuck on:**
-**Tomorrow:**
+**Hours worked:** 5.5
+**Shipped today:** Went through each provider's official pricing page and recorded flagship, mid and smallest models for OpenAI, Anthropic, Google, Mistral, DeepSeek and GPT-OSS on Groq, each price with its URL and check date in PRICING_SOURCES.md. Turned them into a typed price table (`pricing.ts`) with 8 sanity tests. Placed all 16 models into quality tiers for the 6 task types from Arena leaderboard scores with a fixed points rule (MODEL_TIERS.md, `tiers.ts`, 5 tests). Built the cost engine as pure functions that apply the levers in a fixed order (downgrade → routing → caching → batch → 20% commitment), each starting from the cost the previous one left, so savings are never counted twice. Added 9 engine tests, including the no-double-counting test. 27 tests in total, CI green.
+**Learned:** Providers price the same ideas very differently: Gemini has a page per model, DeepSeek has no batch API but sells cheaper off-peak hours, and on Groq the batch discount doesn't stack with caching. How Elo-style leaderboard ratings work, and why a points gap is a fairer tier rule than going by model names. Why lever order matters: caching savings on a model you're about to replace aren't real.
+**Stuck on:** Groq no longer shows a public Llama price ("Contact Sales"), so I used OpenAI's open-weight GPT-OSS models, which have public prices. Arena has no board for classification, summarisation or RAG, so I mapped each to the closest board and wrote down the judgment calls. In the engine, caching was harder than it looked: OpenAI and Anthropic charge extra to write the cache, so at low traffic caching can cost more than it saves. I now work out a hit rate from requests per 5-minute cache window and only keep caching where it saves money. On Groq, my first instinct was to apply the batch discount on top of the cached price, but Groq bills batch tokens at the batch rate with no cache discount, so the engine now takes the cheaper of the two and a test checks it. My first routing rule would almost never have applied, because the downgrade already lands on a small model; I changed it so routing helps "must stay frontier" users, whose easy requests can go to a small model.
+**Tomorrow:** Build the workload input form (saved in localStorage) and the plain-English intake: LLM → JSON → Zod validation, with a fallback to the manual form. Add rate limiting and the daily spend cap, write PROMPTS.md, and add 2+ tests on validating LLM output.
 
 ## Day 5 — 2026-12-22
 **Hours worked:**
