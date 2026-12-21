@@ -35,5 +35,13 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 16 | `src/lib/tiers.test.ts` | records a source URL and a check date for every task type | tier table: every placement traces to a leaderboard |
 | 17 | `src/lib/tiers.test.ts` | lets each requirement accept its own tier and better, never worse | `meetsRequirement` tier logic |
 | 18 | `src/lib/tiers.test.ts` | throws on an unknown model ID instead of guessing a tier | `tierOf` fails loudly on typos |
-| | _TODO_ `src/lib/engine/*.test.ts` | _cost engine tests (5+)_ | _current cost, downgrade, caching, batch, routing, commitment, no double-counting_ |
+| 19 | `src/lib/engine/engine.test.ts` | prices today's cost at list price from the price table | engine: current monthly cost, checked by hand |
+| 20 | `src/lib/engine/engine.test.ts` | does not double-count: lever savings add up exactly to the total saving | engine: all five levers fire, each starts where the last stopped, savings sum to current minus final |
+| 21 | `src/lib/engine/engine.test.ts` | prices caching on the recommended model, not the one being replaced | engine: caching uses the new model's cache prices |
+| 22 | `src/lib/engine/engine.test.ts` | keeps 'must stay frontier' lines on a tier 1 model | engine: quality requirement respected by downgrade and options |
+| 23 | `src/lib/engine/engine.test.ts` | does not stack the batch discount on the cache discount on Groq | engine: provider-specific batch rule |
+| 24 | `src/lib/engine/engine.test.ts` | skips caching when traffic is too low for the cache to stay warm | engine: cache hit rate from volume; no fake savings |
+| 25 | `src/lib/engine/engine.test.ts` | says so honestly when a line is already efficient | engine: no invented savings |
+| 26 | `src/lib/engine/engine.test.ts` | adds lines up and turns the monthly saving into an annual one | engine: workload totals and per-lever totals |
+| 27 | `src/lib/engine/engine.test.ts` | rejects impossible input instead of returning a wrong number | engine: input checks (shares 0–1, no negatives, known model) |
 | | _TODO_ `src/lib/intake/*.test.ts` | _LLM output validation tests (2+)_ | _valid JSON passes, invalid/missing fields rejected, fallback_ |
