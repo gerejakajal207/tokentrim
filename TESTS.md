@@ -30,5 +30,10 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 11 | `src/lib/pricing.test.ts` | records a source URL and a check date for every model | price table: every price traces to a source |
 | 12 | `src/lib/pricing.test.ts` | returns the model for a known ID | `getModel` lookup |
 | 13 | `src/lib/pricing.test.ts` | throws on an unknown ID instead of returning undefined | `getModel` fails loudly on typos |
+| 14 | `src/lib/tiers.test.ts` | gives every priced model a tier for every task type, and nothing else | tier table: no model missing, no stray IDs |
+| 15 | `src/lib/tiers.test.ts` | has at least one frontier (tier 1) model for every task type | tier table: "must stay frontier" always has an option |
+| 16 | `src/lib/tiers.test.ts` | records a source URL and a check date for every task type | tier table: every placement traces to a leaderboard |
+| 17 | `src/lib/tiers.test.ts` | lets each requirement accept its own tier and better, never worse | `meetsRequirement` tier logic |
+| 18 | `src/lib/tiers.test.ts` | throws on an unknown model ID instead of guessing a tier | `tierOf` fails loudly on typos |
 | | _TODO_ `src/lib/engine/*.test.ts` | _cost engine tests (5+)_ | _current cost, downgrade, caching, batch, routing, commitment, no double-counting_ |
 | | _TODO_ `src/lib/intake/*.test.ts` | _LLM output validation tests (2+)_ | _valid JSON passes, invalid/missing fields rejected, fallback_ |
