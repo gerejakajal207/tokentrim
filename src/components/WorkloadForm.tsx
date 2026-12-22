@@ -15,11 +15,8 @@ import {
   type DraftLine,
   type LineErrors,
 } from "@/lib/workload/draft";
-import {
-  PROVIDER_LABELS,
-  REQUIREMENT_LABELS,
-  TASK_LABELS,
-} from "@/lib/workload/labels";
+import type { IntakeResult } from "@/lib/intake/run";
+import { PROVIDER_LABELS, REQUIREMENT_LABELS, TASK_LABELS } from "@/lib/workload/labels";
 
 const PROVIDERS = Object.keys(PROVIDER_LABELS) as Provider[];
 
@@ -28,6 +25,8 @@ export default function WorkloadForm() {
   const [errors, setErrors] = useState<LineErrors[]>([]);
   const [result, setResult] = useState<WorkloadResult | null>(null);
   const [restored, setRestored] = useState(false);
+  /** Per line, the fields the AI guessed. Cleared field by field as the user edits. */
+  const [inferred, setInferred] = useState<DraftField[][]>([]);
 
   // Restore the saved form once, after the page has loaded in the browser.
   // (localStorage doesn't exist on the server, so it can't be read during render.)
@@ -48,6 +47,17 @@ export default function WorkloadForm() {
     setLines((current) =>
       current.map((line, i) => (i === index ? { ...line, [field]: value } : line)),
     );
+    setInferred((current) =>
+      current.map((fields, i) => (i === index ? fields.filter((f) => f !== field) : fields)),
+    );
+    setResult(null);
+  }
+
+  /** Replaces the form with the lines the AI extracted, for the user to review. */
+  function fillFromIntake(filled: { draft: DraftLine; inferred: DraftField[] }[]) {
+    setLines(filled.map((l) => l.draft));
+    setInferred(filled.map((l) => l.inferred));
+    setErrors([]);
     setResult(null);
   }
 
@@ -59,12 +69,14 @@ export default function WorkloadForm() {
   function removeLine(index: number) {
     setLines((current) => current.filter((_, i) => i !== index));
     setErrors((current) => current.filter((_, i) => i !== index));
+    setInferred((current) => current.filter((_, i) => i !== index));
     setResult(null);
   }
 
   function reset() {
     setLines([emptyLine()]);
     setErrors([]);
+    setInferred([]);
     setResult(null);
   }
 
@@ -82,63 +94,164 @@ export default function WorkloadForm() {
 
   const errorCount = errors.reduce((n, e) => n + Object.keys(e).length, 0);
 
+  const guessedCount = inferred.reduce((n, fields) => n + fields.length, 0);
+
   return (
-    <form onSubmit={calculate} noValidate className="flex flex-col gap-6">
-      {errorCount > 0 && (
-        <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          {errorCount === 1 ? "1 field needs" : `${errorCount} fields need`} fixing before we can
-          calculate. They are marked below.
-        </p>
-      )}
-
-      {lines.map((line, index) => (
-        <LineFields
-          key={index}
-          index={index}
-          line={line}
-          errors={errors[index] ?? {}}
-          canRemove={lines.length > 1}
-          onChange={(field, value) => update(index, field, value)}
-          onRemove={() => removeLine(index)}
-        />
-      ))}
-
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={addLine}
-          disabled={lines.length >= MAX_LINES}
-          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
-        >
-          + Add another workload
-        </button>
-        <button
-          type="button"
-          onClick={reset}
-          className="rounded-md px-4 py-2 text-sm font-medium text-zinc-700 underline-offset-2 hover:underline"
-        >
-          Start over
-        </button>
-        <button
-          type="submit"
-          className="ml-auto rounded-md bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-        >
-          Calculate savings
-        </button>
-      </div>
-
-      {result && (
-        <section aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-zinc-900">
-          {/* Placeholder until the full results page (Day 6). */}
-          <h2 className="font-semibold">Quick result</h2>
-          <p className="mt-1 text-sm">
-            Today: <strong>{formatUSD(result.currentCost)}/month</strong>. Optimised:{" "}
-            <strong>{formatUSD(result.optimisedCost)}/month</strong>. That&apos;s{" "}
-            <strong>{formatUSD(result.annualSaving)}</strong> a year.
+    <div className="flex flex-col gap-8">
+      <IntakeBox onFill={fillFromIntake} />
+      <form onSubmit={calculate} noValidate className="flex flex-col gap-6">
+        {guessedCount > 0 && (
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            We filled in the form from your description. Fields marked{" "}
+            <span className="font-semibold">guessed</span> are our estimates: check them, then press
+            Calculate savings.
           </p>
-        </section>
-      )}
-    </form>
+        )}
+        {errorCount > 0 && (
+          <p
+            role="alert"
+            className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+          >
+            {errorCount === 1 ? "1 field needs" : `${errorCount} fields need`} fixing before we can
+            calculate. They are marked below.
+          </p>
+        )}
+
+        {lines.map((line, index) => (
+          <LineFields
+            key={index}
+            index={index}
+            line={line}
+            errors={errors[index] ?? {}}
+            guessed={inferred[index] ?? []}
+            canRemove={lines.length > 1}
+            onChange={(field, value) => update(index, field, value)}
+            onRemove={() => removeLine(index)}
+          />
+        ))}
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={addLine}
+            disabled={lines.length >= MAX_LINES}
+            className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+          >
+            + Add another workload
+          </button>
+          <button
+            type="button"
+            onClick={reset}
+            className="rounded-md px-4 py-2 text-sm font-medium text-zinc-700 underline-offset-2 hover:underline"
+          >
+            Start over
+          </button>
+          <button
+            type="submit"
+            className="ml-auto rounded-md bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            Calculate savings
+          </button>
+        </div>
+
+        {result && (
+          <section
+            aria-live="polite"
+            className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-zinc-900"
+          >
+            {/* Placeholder until the full results page (Day 6). */}
+            <h2 className="font-semibold">Quick result</h2>
+            <p className="mt-1 text-sm">
+              Today: <strong>{formatUSD(result.currentCost)}/month</strong>. Optimised:{" "}
+              <strong>{formatUSD(result.optimisedCost)}/month</strong>. That&apos;s{" "}
+              <strong>{formatUSD(result.annualSaving)}</strong> a year.
+            </p>
+          </section>
+        )}
+      </form>
+    </div>
+  );
+}
+
+/** The plain-English box. On success it fills the form; on any failure it explains and leaves the form as is. */
+function IntakeBox({
+  onFill,
+}: {
+  onFill: (lines: { draft: DraftLine; inferred: DraftField[] }[]) => void;
+}) {
+  const id = useId();
+  const [text, setText] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading">("idle");
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const MAX = 2000;
+
+  async function submit() {
+    setStatus("loading");
+    setMessage(null);
+    try {
+      const res = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = (await res.json()) as IntakeResult;
+      if (data.ok) {
+        onFill(data.lines);
+        setMessage({
+          kind: "ok",
+          text: `Found ${data.lines.length} workload${data.lines.length === 1 ? "" : "s"}. Review the form below.`,
+        });
+      } else {
+        setMessage({ kind: "error", text: data.message });
+      }
+    } catch {
+      setMessage({
+        kind: "error",
+        text: "We couldn't reach the AI helper. Please fill in the form below.",
+      });
+    } finally {
+      setStatus("idle");
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4">
+      <label htmlFor={id} className="font-semibold text-zinc-900">
+        Describe your workload in your own words
+      </label>
+      <p className="text-sm text-zinc-700">
+        For example: &ldquo;Support bot on GPT-4-class models, about 40k chats a month, long system
+        prompt, and a nightly job that tags 200k tickets.&rdquo; We&apos;ll fill in the form for you
+        to check. Or skip this and fill in the form yourself.
+      </p>
+      <textarea
+        id={id}
+        rows={3}
+        maxLength={MAX}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={submit}
+          disabled={status === "loading" || text.trim().length === 0}
+          className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700 disabled:opacity-50"
+        >
+          {status === "loading" ? "Reading your description…" : "Fill in the form for me"}
+        </button>
+        <span className="text-xs text-zinc-600">
+          {text.length.toLocaleString("en-US")} / {MAX.toLocaleString("en-US")} characters
+        </span>
+      </div>
+      <p
+        role="status"
+        className={message?.kind === "error" ? "text-sm text-red-700" : "text-sm text-emerald-800"}
+      >
+        {message?.text}
+      </p>
+    </section>
   );
 }
 
@@ -146,12 +259,22 @@ interface LineFieldsProps {
   index: number;
   line: DraftLine;
   errors: LineErrors;
+  /** Fields the AI estimated, shown with a "guessed" badge. */
+  guessed: DraftField[];
   canRemove: boolean;
   onChange: (field: DraftField, value: string) => void;
   onRemove: () => void;
 }
 
-function LineFields({ index, line, errors, canRemove, onChange, onRemove }: LineFieldsProps) {
+function LineFields({
+  index,
+  line,
+  errors,
+  guessed,
+  canRemove,
+  onChange,
+  onRemove,
+}: LineFieldsProps) {
   const id = useId();
   const fieldId = (field: DraftField) => `${id}-${field}`;
 
@@ -169,6 +292,11 @@ function LineFields({ index, line, errors, canRemove, onChange, onRemove }: Line
     <div className="flex flex-col gap-1">
       <label htmlFor={fieldId(name)} className="text-sm font-medium text-zinc-800">
         {label}
+        {guessed.includes(name) && (
+          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">
+            guessed
+          </span>
+        )}
       </label>
       {control}
       {hint && !errors[name] && <p className="text-xs text-zinc-600">{hint}</p>}
@@ -235,7 +363,11 @@ function LineFields({ index, line, errors, canRemove, onChange, onRemove }: Line
           </select>,
         )}
 
-        {field("requestsPerMonth", "Requests per month", numberInput("requestsPerMonth", "e.g. 40,000"))}
+        {field(
+          "requestsPerMonth",
+          "Requests per month",
+          numberInput("requestsPerMonth", "e.g. 40,000"),
+        )}
 
         {field(
           "task",
@@ -260,7 +392,11 @@ function LineFields({ index, line, errors, canRemove, onChange, onRemove }: Line
           numberInput("inputTokens", "e.g. 2,000"),
           "Roughly 4 characters of English = 1 token.",
         )}
-        {field("outputTokens", "Average output tokens per request", numberInput("outputTokens", "e.g. 300"))}
+        {field(
+          "outputTokens",
+          "Average output tokens per request",
+          numberInput("outputTokens", "e.g. 300"),
+        )}
 
         {field(
           "requirement",

@@ -24,10 +24,10 @@ flowchart LR
 
 ## Data flow: from plain-English input to final report
 
-1. _TODO: user types a description_
-2. _TODO: intake route checks length, rate limit and daily spend, then calls the LLM_
-3. _TODO: LLM output is validated with Zod; on failure the user gets the manual form with a message_
-4. _TODO: user reviews the extracted fields (inferred ones are marked) and edits them_
+1. The user types a description into the box above the form (at most 2,000 characters), or skips it and fills in the form.
+2. `POST /api/intake` checks, in order: the AI is switched on, the text isn't empty or too long, this IP is under its rate limit, and one more call fits under today's spend cap. Only then does it call Gemini 3.1 Flash-Lite (`src/lib/intake/run.ts`).
+3. The reply is checked with Zod and then with the form's own validation (`src/lib/intake/parse.ts`). On any failure the user gets a plain message and the manual form, untouched.
+4. The extracted lines fill the form. Fields the model guessed carry a "guessed" badge until the user edits them. Nothing is calculated until the user presses "Calculate savings".
 5. _TODO: cost engine runs in deterministic code and produces the report_
 6. _TODO: user enters email; report is saved, email sent, public URL created_
 
@@ -69,11 +69,11 @@ The engine is plain TypeScript with no network calls and no LLM, so the same wor
 
 ## How LLM cost and latency are bounded
 
-- **Max input length:** _TODO_
-- **Per-IP rate limit:** _TODO_
-- **Hard daily spend cap:** _TODO: what is counted, where, and what the user sees when the cap is hit_
-- **Timeout:** _TODO_
-- **Model choice for the intake:** _TODO_
+- **Max input length:** 2,000 characters (about 500 tokens), checked in the browser (`maxLength`) and again on the server. The model's reply is capped at 2,048 tokens.
+- **Per-IP rate limit:** 5 calls a minute and 30 a day per IP, counted in Upstash Redis with keys that expire on their own. Redis stores a SHA-256 hash of the IP, never the IP itself. Serverless functions don't share memory, which is why the counters can't live in the app.
+- **Hard daily spend cap:** $5 a day (UTC), from `LLM_DAILY_SPEND_CAP_USD`; the code never allows more than $5 whatever the variable says. After each call we add its cost, from Gemini's reported token counts at Flash-Lite's list price, to a Redis counter. Before each call we check that the counter plus the worst possible call (3,000 input + 2,048 output tokens, about $0.0038) still fits, so the cap can't be passed. When it's reached the user sees "The AI helper has used its budget for today" and the manual form. If Redis can't be reached the AI is switched off (fail closed). We count list price even on Gemini's free tier, so the cap stays honest if we move to a paid key. Real calls so far cost about $0.0007 each, roughly 6,800 a day before the cap.
+- **Timeout:** 8 seconds per Gemini call (`AbortSignal.timeout`). Typical calls take 2 to 4 seconds.
+- **Model choice for the intake:** Gemini 3.1 Flash-Lite. Turning a paragraph into ten fields is extraction, not reasoning, so a small model is enough. It is cheap ($0.25 / $1.50 per 1M tokens), has a free tier for a demo, and supports a JSON response schema, which we tested before building on it. See PROMPTS.md.
 - **Fallback:** the manual form always works, even with the AI turned off (`AI_INTAKE_ENABLED=false`).
 
 ## What would change at 10,000 reports a day
