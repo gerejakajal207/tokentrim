@@ -44,4 +44,10 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 25 | `src/lib/engine/engine.test.ts` | says so honestly when a line is already efficient | engine: no invented savings |
 | 26 | `src/lib/engine/engine.test.ts` | adds lines up and turns the monthly saving into an annual one | engine: workload totals and per-lever totals |
 | 27 | `src/lib/engine/engine.test.ts` | rejects impossible input instead of returning a wrong number | engine: input checks (shares 0–1, no negatives, known model) |
+| 28 | `src/lib/workload/schema.test.ts` | accepts a valid line, and its output fits the engine's input type | workload schema: valid data passes and matches `WorkloadLine` |
+| 29 | `src/lib/workload/schema.test.ts` | rejects unknown models, out-of-range shares and impossible counts | workload schema: bad form or LLM data never reaches the engine |
+| 30 | `src/lib/workload/schema.test.ts` | needs at least one line | workload schema: empty workload rejected |
+| 31 | `src/lib/workload/draft.test.ts` | turns typed text into engine numbers, with percentages as fractions | form: "40,000" → 40000, 60% → 0.6 |
+| 32 | `src/lib/workload/draft.test.ts` | puts an error on each field that is empty or out of range | form: per-field error messages |
+| 33 | `src/lib/workload/draft.test.ts` | restores saved drafts, and starts fresh if the saved data is broken | form: localStorage state survives reloads, broken data ignored |
 | | _TODO_ `src/lib/intake/*.test.ts` | _LLM output validation tests (2+)_ | _valid JSON passes, invalid/missing fields rejected, fallback_ |
