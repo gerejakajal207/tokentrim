@@ -21,8 +21,10 @@ export const INFERABLE_FIELDS = [
   "deferrablePercent",
 ] as const;
 
-const modelList = MODELS.map(
-  (m) => `- ${m.id}: ${m.name} (${PROVIDER_LABELS[m.provider]}, ${m.tier})`,
+const modelList = MODELS.map((m) =>
+  m.legacy
+    ? `- ${m.id}: ${m.name} (${PROVIDER_LABELS[m.provider]}, older model)`
+    : `- ${m.id}: ${m.name} (${PROVIDER_LABELS[m.provider]}, ${m.tier})`,
 ).join("\n");
 
 const taskList = Object.entries(TASK_LABELS)

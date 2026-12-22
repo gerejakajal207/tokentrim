@@ -5,6 +5,7 @@ import {
   cacheHitRate,
   type WorkloadLine,
 } from "@/lib/engine";
+import { getModel } from "@/lib/pricing";
 import { tierOf } from "@/lib/tiers";
 
 // Expected numbers are worked out by hand from the prices in pricing.ts, so a
@@ -141,9 +142,25 @@ describe("cost engine", () => {
     expect(leverSum).toBeCloseTo(w.currentCost - w.committedCost, 9);
   });
 
+  it("prices an older model as today's cost but never recommends one", () => {
+    // GPT-4o: $2.50 in / $10 out. (1,000 x 2.5 + 200 x 10) / 1M = $0.0045 x 10,000 = $45.
+    const r = calculateLine(line({ modelId: "gpt-4o" }));
+    expect(r.currentCost).toBeCloseTo(45, 6);
+    expect(r.currentMeetsRequirement).toBeNull();
+    expect(getModel(r.recommendedModelId).legacy).toBeUndefined();
+    for (const o of r.options) expect(getModel(o.modelId).legacy, o.modelId).toBeUndefined();
+    for (const s of r.slices) expect(getModel(s.modelId).legacy, s.modelId).toBeUndefined();
+
+    // GPT-4o mini ($0.15 / $0.60) is cheaper than every tier 1 chat model, so it stays,
+    // and the note says we can't vouch for its quality.
+    const cheap = calculateLine(line({ modelId: "gpt-4o-mini" }));
+    expect(cheap.recommendedModelId).toBe("gpt-4o-mini");
+    expect(lever(cheap, "downgrade").note).toMatch(/older model with no quality tier/);
+  });
+
   it("rejects impossible input instead of returning a wrong number", () => {
     expect(() => calculateLine(line({ repeatedPrefixShare: 1.5 }))).toThrow(/between 0 and 1/);
     expect(() => calculateLine(line({ requestsPerMonth: -5 }))).toThrow(/0 or more/);
-    expect(() => calculateLine(line({ modelId: "gpt-4o" }))).toThrow(/Unknown model/);
+    expect(() => calculateLine(line({ modelId: "gpt-3.5-turbo" }))).toThrow(/Unknown model/);
   });
 });

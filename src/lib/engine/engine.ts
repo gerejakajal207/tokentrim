@@ -195,7 +195,9 @@ export function calculateLine(line: WorkloadLine): LineResult {
     afterDowngrade,
     downgrade
       ? `Switch to ${recommended.name}, the cheapest model that is tier ${tierOf(recommended.id, line.task)} for ${line.task}.`
-      : `${current.name} is already the cheapest model that meets the requirement.`,
+      : current.legacy
+        ? `${current.name} is an older model with no quality tier, and it already costs less than every current model that meets the requirement.`
+        : `${current.name} is already the cheapest model that meets the requirement.`,
   );
 
   // 2. Routing: easy requests go to the same provider's smallest model.
@@ -271,11 +273,9 @@ export function calculateLine(line: WorkloadLine): LineResult {
   return {
     line,
     currentCost,
-    currentMeetsRequirement: meetsRequirement(
-      current.id,
-      line.task,
-      line.requirement,
-    ),
+    currentMeetsRequirement: current.legacy
+      ? null
+      : meetsRequirement(current.id, line.task, line.requirement),
     recommendedModelId: recommended.id,
     slices,
     levers,

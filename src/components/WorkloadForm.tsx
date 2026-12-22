@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { calculateWorkload, type WorkloadResult } from "@/lib/engine";
 import { formatUSD } from "@/lib/format";
-import { modelsByProvider, type Provider } from "@/lib/pricing";
+import { LEGACY_MODELS, modelsByProvider, type Provider } from "@/lib/pricing";
 import type { QualityRequirement, TaskType } from "@/lib/tiers";
 import {
   MAX_LINES,
@@ -360,6 +360,13 @@ function LineFields({
                 ))}
               </optgroup>
             ))}
+            <optgroup label="Older models (never recommended)">
+              {LEGACY_MODELS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </optgroup>
           </select>,
         )}
 

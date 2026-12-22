@@ -15,6 +15,13 @@ Standard tier, "Short" context rates (requests up to 272,000 input tokens; above
 - gpt-6-luna (smallest / cheapest): input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
 - Prompt caching: cached input (read) $0.40 / $0.10 / $0.01 per 1M tokens (astra / sol / luna); cache write (30-minute) $10.00 / $2.50 / $0.125; cache write (12-hour) $20.00 / $5.00 / $0.25 — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
 - Batch API: 50% off input, output and cache prices for all three models (Batch/Flex tab shows input/output astra $4.00/$20.00, sol $1.00/$5.00, luna $0.05/$0.25; cached input $0.20 / $0.05 / $0.005) — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
+- Older models (selectable as "the model you use today", never recommended). Listed under "All models" in the expanded tables; the four GPT-4 models are marked "Deprecated" — https://developers.openai.com/api/docs/pricing — checked 2026-12-22:
+  - gpt-4o: input $2.50 / output $10.00 / cached input $1.25; Batch $1.25 / $5.00, no batch cached-input price
+  - gpt-4o-mini: input $0.15 / output $0.60 / cached input $0.075; Batch $0.075 / $0.30, no batch cached-input price
+  - gpt-4.1: input $2.00 / output $8.00 / cached input $0.50; Batch $1.00 / $4.00, no batch cached-input price
+  - gpt-4.1-mini: input $0.40 / output $1.60 / cached input $0.10; Batch $0.20 / $0.80, no batch cached-input price
+  - gpt-5.4: input $2.50 / output $15.00 / cached input $0.25; Batch $1.25 / $7.50 / cached $0.13
+  - None of the five lists a cache-write price, so we charge writes at the normal input price.
 
 ## Anthropic
 Standard tier. Cache prices are for the 5-minute cache TTL, as the page states.
@@ -23,6 +30,11 @@ Standard tier. Cache prices are for the 5-minute cache TTL, as the page states.
 - Haiku 5.5 (smallest / cheapest): input $0.10 / output $0.50 per 1M tokens for prompts ≤ 100K tokens ($0.50 / $2.50 above 100K) — https://claude.com/pricing#api — checked 2026-12-21
 - Prompt caching: write $10 / read $0.20 (Fable 5.2); write $2.50 / read $0.10 (Sonnet 5.5); write $0.125 / read $0.01 (Haiku 5.5, prompts ≤ 100K) per 1M tokens — https://claude.com/pricing#api — checked 2026-12-21
 - Batch API: 50% off input, output and cache prices (Batch processing toggle shows Fable 5.2 $4/$20, Sonnet 5.5 $1/$5, Haiku 5.5 $0.05/$0.25; cache read $0.10 / $0.05 / $0.005) — https://claude.com/pricing#api — checked 2026-12-21
+- Legacy models (selectable as "the model you use today", never recommended), from the "Legacy models" section, which also says "Save 50% with batch processing" — https://claude.com/pricing#api — checked 2026-12-22:
+  - Sonnet 4.6: input $3 / output $15; cache read $0.30 / write $3.75
+  - Sonnet 4.5: input $3 / output $15; cache read $0.30 / write $3.75
+  - Opus 4.8: input $5 / output $25; cache read $0.50 / write $6.25
+  - Haiku 4.5: input $1 / output $5; cache read $0.10 / write $1.25
 
 ## Google (Gemini)
 Paid tier, Standard. Gemini lists prices on each model's own page, so each line cites that page.

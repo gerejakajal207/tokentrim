@@ -47,7 +47,7 @@ describe("parseIntakeOutput", () => {
     delete missingTask.task;
     const broken = [
       missingTask, // a required field is missing
-      { ...goodLine, modelId: "gpt-4o" }, // a model we don't price
+      { ...goodLine, modelId: "gpt-3.5-turbo" }, // a model we don't price
       { ...goodLine, requestsPerMonth: -5 }, // negative traffic
       { ...goodLine, inputTokens: 12.5 }, // not a whole number
       { ...goodLine, repeatedPrefixPercent: 140 }, // more than 100%

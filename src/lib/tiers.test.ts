@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MODELS } from "@/lib/pricing";
+import { CURRENT_MODELS } from "@/lib/pricing";
 import {
   TASK_TYPES,
   TIERS,
@@ -13,8 +13,8 @@ import {
 // tier matches the leaderboard; MODEL_TIERS.md records that by hand.
 
 describe("tier table", () => {
-  it("gives every priced model a tier for every task type, and nothing else", () => {
-    const priced = MODELS.map((m) => m.id).sort();
+  it("gives every current model a tier for every task type, and nothing else", () => {
+    const priced = CURRENT_MODELS.map((m) => m.id).sort();
     for (const task of TASK_TYPES) {
       expect(Object.keys(TIERS[task]).sort(), task).toEqual(priced);
     }

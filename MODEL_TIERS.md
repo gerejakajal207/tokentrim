@@ -169,3 +169,7 @@ Agent Arena Index, rank-based tiers (see above). #1: Claude Fable 5.2 (Max), 1,4
 - **Close calls at the borders.** Some models sit a few points from a tier line, inside each other's confidence range: Gemini Helium (Chat, 5 points into Tier 1), Mistral 5 Nano (Classification, right on the Tier 2 line), Gemini 3.1 Flash-Lite vs Claude Haiku 5.5 on Chat (10 points apart, different tiers). I kept the rule as written rather than nudging models by hand, so the tiers can be re-run the same way when the boards change.
 - **Mistral Large 4 lands in Tier 3 on several tasks.** It is Mistral's flagship by price, but on these boards it scores below Mistral 5 Flash and Nano. I followed the scores, not the product name.
 - **These boards move.** Arena updates often. The dates above are when I read them; re-check before relying on a placement.
+
+## Older models have no tier
+
+The 9 older models in `pricing.ts` (GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini, GPT-5.4, Claude Sonnet 4.6, Sonnet 4.5, Opus 4.8, Haiku 4.5) can be picked as the model someone uses today, so we can price their current bill. They have no tier here, so the engine never recommends them or routes to them, and the result says "older model with no quality tier" instead of claiming it does or doesn't meet the user's quality bar.

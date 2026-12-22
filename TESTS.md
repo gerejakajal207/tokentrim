@@ -58,3 +58,4 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 39 | `src/lib/intake/run.test.ts` | refuses long or empty descriptions without calling the model | max input length |
 | 40 | `src/lib/intake/run.test.ts` | limits each IP to 5 requests a minute, without affecting other IPs | per-IP rate limit |
 | 41 | `src/lib/intake/run.test.ts` | stops calling the model once today's spend could pass the cap, and never above $5 | hard daily spend cap |
+| 42 | `src/lib/engine/engine.test.ts` | prices an older model as today's cost but never recommends one | engine: legacy models priced (GPT-4o $45), never recommended, routed to, or listed as options |

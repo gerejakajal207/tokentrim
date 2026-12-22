@@ -7,7 +7,7 @@
  * calls. If you change a tier here, change it there too.
  */
 
-import { MODELS } from "@/lib/pricing";
+import { CURRENT_MODELS } from "@/lib/pricing";
 
 export type TaskType =
   | "chat"
@@ -195,12 +195,12 @@ export function meetsRequirement(
   return tierOf(modelId, task) <= WORST_ALLOWED[requirement];
 }
 
-/** IDs of every priced model that meets the requirement for the task. */
+/** IDs of every current (non-legacy) model that meets the requirement for the task. */
 export function eligibleModels(
   task: TaskType,
   requirement: QualityRequirement,
 ): string[] {
-  return MODELS.filter((m) => meetsRequirement(m.id, task, requirement)).map(
+  return CURRENT_MODELS.filter((m) => meetsRequirement(m.id, task, requirement)).map(
     (m) => m.id,
   );
 }

@@ -60,8 +60,11 @@ export interface LineResult {
   line: WorkloadLine;
   /** What the line costs today: list price, no caching, no batch. */
   currentCost: number;
-  /** Whether today's model is good enough for the requirement (tiers.ts). */
-  currentMeetsRequirement: boolean;
+  /**
+   * Whether today's model is good enough for the requirement (tiers.ts).
+   * null for an older (legacy) model, which has no quality tier.
+   */
+  currentMeetsRequirement: boolean | null;
   /** Model the line moves to after the downgrade lever (may be the current model). */
   recommendedModelId: string;
   /** Where the traffic ends up after routing. */

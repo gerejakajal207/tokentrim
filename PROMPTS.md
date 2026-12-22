@@ -35,6 +35,15 @@ For each line, fill every field:
 - deepseek-flash: DeepSeek V4.1 Flash (DeepSeek, small)
 - openai/gpt-oss-120b: GPT-OSS 120B (Groq) (Groq (open-weight), flagship)
 - openai/gpt-oss-20b: GPT-OSS 20B (Groq) (Groq (open-weight), small)
+- gpt-4o: GPT-4o (OpenAI, older model)
+- gpt-4o-mini: GPT-4o mini (OpenAI, older model)
+- gpt-4.1: GPT-4.1 (OpenAI, older model)
+- gpt-4.1-mini: GPT-4.1 mini (OpenAI, older model)
+- gpt-5.4: GPT-5.4 (OpenAI, older model)
+- claude-sonnet-4-6: Claude Sonnet 4.6 (Anthropic, older model)
+- claude-sonnet-4-5: Claude Sonnet 4.5 (Anthropic, older model)
+- claude-opus-4-8: Claude Opus 4.8 (Anthropic, older model)
+- claude-haiku-4-5: Claude Haiku 4.5 (Anthropic, older model)
 - requestsPerMonth: whole number. Convert "per day" to per month by multiplying by 30, "per week" by 4.
 - inputTokens: average input tokens per request, including any system prompt and context.
 - outputTokens: average output tokens per request.
