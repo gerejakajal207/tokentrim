@@ -50,4 +50,11 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 31 | `src/lib/workload/draft.test.ts` | turns typed text into engine numbers, with percentages as fractions | form: "40,000" → 40000, 60% → 0.6 |
 | 32 | `src/lib/workload/draft.test.ts` | puts an error on each field that is empty or out of range | form: per-field error messages |
 | 33 | `src/lib/workload/draft.test.ts` | restores saved drafts, and starts fresh if the saved data is broken | form: localStorage state survives reloads, broken data ignored |
-| | _TODO_ `src/lib/intake/*.test.ts` | _LLM output validation tests (2+)_ | _valid JSON passes, invalid/missing fields rejected, fallback_ |
+| 34 | `src/lib/intake/parse.test.ts` | turns a valid reply into form lines and keeps the guessed fields | LLM output validation: valid JSON passes, "inferred" kept for the badges |
+| 35 | `src/lib/intake/parse.test.ts` | rejects replies that are not JSON, miss fields, or hold values we don't accept | LLM output validation: prose, missing field, unknown model, negative, decimal, >100%, bad task, bad inferred name, 11 lines |
+| 36 | `src/lib/intake/parse.test.ts` | reports an empty reply separately, so the user gets a clearer message | LLM output validation: "not a workload" |
+| 37 | `src/lib/intake/run.test.ts` | returns form lines when the model's reply is valid | intake end to end with a fake LLM |
+| 38 | `src/lib/intake/run.test.ts` | falls back to the manual form when the AI is off, the model fails, or its reply is broken | fallback: AI off, no Redis, timeout, garbage reply |
+| 39 | `src/lib/intake/run.test.ts` | refuses long or empty descriptions without calling the model | max input length |
+| 40 | `src/lib/intake/run.test.ts` | limits each IP to 5 requests a minute, without affecting other IPs | per-IP rate limit |
+| 41 | `src/lib/intake/run.test.ts` | stops calling the model once today's spend could pass the cap, and never above $5 | hard daily spend cap |
