@@ -37,11 +37,11 @@ The brief arrived on 2026-12-18 and the deadline is 2026-12-24, so Day 1 is 2026
 **Tomorrow:** Build the workload input form (saved in localStorage) and the plain-English intake: LLM → JSON → Zod validation, with a fallback to the manual form. Add rate limiting and the daily spend cap, write PROMPTS.md, and add 2+ tests on validating LLM output.
 
 ## Day 5 — 2026-12-22
-**Hours worked:**
-**Shipped today:**
-**Learned:**
-**Stuck on:**
-**Tomorrow:**
+**Hours worked:** 4
+**Shipped today:** Set up Upstash Redis and a Gemini API key, kept out of git in `.env.local` and added to Vercel as environment variables. One Zod schema for a workload line, shared by the form and the AI intake. A multi-line workload form (up to 10 workloads) that saves to localStorage and survives reloads, with per-field errors and proper labels for accessibility. The plain-English intake: `POST /api/intake` sends the description to Gemini 3.1 Flash-Lite with a JSON response schema, checks the reply with Zod and fills the form, marking guessed fields with a "guessed" badge, and nothing is calculated until the user presses Calculate. Abuse protection: 2,000-character limit, 5 calls a minute and 30 a day per IP (hashed) in Redis, and a hard $5/day spend cap checked before every call. Every failure falls back to the manual form. Added 9 older models (GPT-4o, GPT-4.1, Claude Sonnet 4.6 and others) that can be chosen as today's model but are never recommended. Wrote PROMPTS.md. 42 tests, CI green, and the AI intake works on the live site.
+**Learned:** Serverless functions don't share memory, so rate limits and spend counters need a shared store like Redis. A spend cap is only "hard" if you check the worst-case cost of a call before making it, then record the real cost after. A JSON response schema shapes the model's output, but you still need your own validation, because a reply can have the right shape and wrong values (140%, negative requests). A Google consumer subscription doesn't cover API calls from your own app. Passing the LLM and the store into the intake as arguments makes it testable with a fake model, for free.
+**Stuck on:** Descriptions that weren't a workload at all ("write me a poem") made Gemini hang until our timeout, because the prompt asked for an empty list. Asking the model to answer "is this a workload, yes or no?" first fixed it. The live site first said the AI helper was switched off, because I tried it before the redeploy with the new environment variables had finished. In dark mode the form's labels were unreadable, so the page is light-only for now. Two tests used "gpt-4o" as their example of an unknown model, and they broke once we added it as an older model.
+**Tomorrow:** Build the results page: headline numbers, a per-workload breakdown with the suggested model and the reason, the top 3 options, a chart of savings by lever, the Meterline call to action above $1k/month savings, and an honest message under $50. Then start lead capture (Supabase and Resend email). Line up the 3 real customer conversations, due on the 24th.
 
 ## Day 6 — 2026-12-23
 **Hours worked:**
