@@ -16,6 +16,8 @@ import {
 } from "@/lib/workload/draft";
 import type { IntakeResult } from "@/lib/intake/run";
 import { Results } from "./Results";
+import { SaveReport } from "./SaveReport";
+import type { Workload } from "@/lib/workload/schema";
 import { PROVIDER_LABELS, REQUIREMENT_LABELS, TASK_LABELS } from "@/lib/workload/labels";
 
 const PROVIDERS = Object.keys(PROVIDER_LABELS) as Provider[];
@@ -24,6 +26,8 @@ export default function WorkloadForm() {
   const [lines, setLines] = useState<DraftLine[]>(() => [emptyLine()]);
   const [errors, setErrors] = useState<LineErrors[]>([]);
   const [result, setResult] = useState<WorkloadResult | null>(null);
+  /** The checked workload behind `result`, sent to the server if the user saves the report. */
+  const [workload, setWorkload] = useState<Workload | null>(null);
   const resultsRef = useRef<HTMLElement>(null);
   const [restored, setRestored] = useState(false);
   /** Per line, the fields the AI guessed. Cleared field by field as the user edits. */
@@ -90,6 +94,7 @@ export default function WorkloadForm() {
       return;
     }
     setErrors([]);
+    setWorkload({ lines: checked.lines });
     setResult(calculateWorkload(checked.lines));
   }
 
@@ -166,6 +171,7 @@ export default function WorkloadForm() {
           <Results result={result} />
         </section>
       )}
+      {result && workload && <SaveReport key={JSON.stringify(workload)} workload={workload} />}
     </div>
   );
 }
