@@ -29,12 +29,12 @@ LLM APIs bill by the token, and the tool's whole job is to trim that bill. The n
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 1 | Multi-line workload input (6+ providers, flagship / mid / small models), saved across reloads | Planned |
-| 2 | Plain-English intake: LLM turns a description into workload lines, validated with a schema, with a manual fallback | Planned |
-| 3 | Deterministic cost engine: downgrade, routing, caching, batch and committed-capacity levers, with no double-counting | Planned |
-| 4 | Results page: headline savings, per-line breakdown, top 3 options, lever chart | Planned |
-| 5 | Email capture to Supabase, report email via Resend, rate limiting and a daily LLM spend cap | Planned |
-| 6 | Public shareable report URL with a dynamic Open Graph image | Planned |
+| 1 | Multi-line workload input (6 providers, flagship / mid / small models, plus 9 older models you can pick as "today"), saved across reloads | Done |
+| 2 | Plain-English intake: LLM turns a description into workload lines, validated with a schema, guessed fields marked, with a manual fallback | Done |
+| 3 | Deterministic cost engine: downgrade, routing, caching, batch and committed-capacity levers, with no double-counting | Done |
+| 4 | Results page: headline savings, per-line breakdown with reasons, top 3 options, lever chart, Meterline call to action above $1k, honest message under $50 | Done |
+| 5 | Email capture to Supabase, report email via Resend, rate limiting and a daily LLM spend cap | Rate limit and spend cap done; email capture in progress |
+| 6 | Public shareable report URL with a dynamic Open Graph image | In progress |
 
 ---
 
@@ -117,8 +117,8 @@ Copy `.env.example` to `.env.local` for local development. Never commit `.env.lo
 1. **Cost maths is deterministic code, not an LLM.** The only LLM call is the plain-English intake. Prices and savings come from pure TypeScript functions so results are reproducible, testable and cost nothing to compute. _Trade-off: every price has to be maintained by hand in `pricing.ts`._
 2. **Levers are applied in a fixed order (downgrade → routing → caching → batch → commitment).** Each lever works on the cost left after the previous one, so savings are never counted twice. _Trade-off: the total depends on the order, so the order and the reason for it are shown to the user._
 3. **Next.js for both frontend and backend.** One repo, one deploy, and server routes keep API keys out of the browser. _Trade-off: tied more closely to Vercel's way of doing things._
-4. _TODO: e.g. why Supabase over Firebase / Neon_
-5. _TODO: e.g. the routing split you assumed and why_
+4. **Upstash Redis for the rate limit and spend cap, not Supabase.** Vercel functions don't share memory, so counters need a shared store. Redis adds to a number in one atomic step and lets keys expire by themselves, which is exactly a rate limit. _Trade-off: one more account and service to run, instead of writing atomic counters and expiry in SQL on the database we already need._
+5. **Older models can be chosen as "today" but are never recommended.** Many teams still run GPT-4o or Claude Sonnet 4.6, so we price their real bill. But we have no current quality data for them, so the engine never suggests or routes to one. _Trade-off: a team happy on a cheap old model (e.g. GPT-4o mini) is told "keep it" without us vouching for its quality._
 
 ---
 
