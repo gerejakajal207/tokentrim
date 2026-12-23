@@ -59,3 +59,7 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 40 | `src/lib/intake/run.test.ts` | limits each IP to 5 requests a minute, without affecting other IPs | per-IP rate limit |
 | 41 | `src/lib/intake/run.test.ts` | stops calling the model once today's spend could pass the cap, and never above $5 | hard daily spend cap |
 | 42 | `src/lib/engine/engine.test.ts` | prices an older model as today's cost but never recommends one | engine: legacy models priced (GPT-4o $45), never recommended, routed to, or listed as options |
+| 43 | `src/lib/report/summary.test.ts` | shows the Meterline call to action only above $1k a month of savings | results page: Meterline CTA (> $1k) and honest message (< $50) on real engine output |
+| 44 | `src/lib/report/summary.test.ts` | uses the exact thresholds: over $1,000 for Meterline, under $50 for 'already efficient' | results page: boundaries at exactly $1,000 and $50 |
+| 45 | `src/lib/report/summary.test.ts` | builds one chart bar per lever whose savings match the engine's totals | lever chart: 5 bars, in engine order, adding up to the monthly saving |
+| 46 | `src/lib/format.test.ts` | keeps cents under $100 and rounds to whole dollars above | results page: small bills don't all show as "$0" |

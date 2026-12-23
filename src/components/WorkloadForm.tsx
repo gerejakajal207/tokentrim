@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { calculateWorkload, type WorkloadResult } from "@/lib/engine";
-import { formatUSD } from "@/lib/format";
 import { LEGACY_MODELS, modelsByProvider, type Provider } from "@/lib/pricing";
 import type { QualityRequirement, TaskType } from "@/lib/tiers";
 import {
@@ -16,6 +15,7 @@ import {
   type LineErrors,
 } from "@/lib/workload/draft";
 import type { IntakeResult } from "@/lib/intake/run";
+import { Results } from "./Results";
 import { PROVIDER_LABELS, REQUIREMENT_LABELS, TASK_LABELS } from "@/lib/workload/labels";
 
 const PROVIDERS = Object.keys(PROVIDER_LABELS) as Provider[];
@@ -24,6 +24,7 @@ export default function WorkloadForm() {
   const [lines, setLines] = useState<DraftLine[]>(() => [emptyLine()]);
   const [errors, setErrors] = useState<LineErrors[]>([]);
   const [result, setResult] = useState<WorkloadResult | null>(null);
+  const resultsRef = useRef<HTMLElement>(null);
   const [restored, setRestored] = useState(false);
   /** Per line, the fields the AI guessed. Cleared field by field as the user edits. */
   const [inferred, setInferred] = useState<DraftField[][]>([]);
@@ -92,6 +93,11 @@ export default function WorkloadForm() {
     setResult(calculateWorkload(checked.lines));
   }
 
+  // Bring the report into view (and give it focus for screen readers) when it appears.
+  useEffect(() => {
+    if (result) resultsRef.current?.focus();
+  }, [result]);
+
   const errorCount = errors.reduce((n, e) => n + Object.keys(e).length, 0);
 
   const guessedCount = inferred.reduce((n, fields) => n + fields.length, 0);
@@ -154,21 +160,12 @@ export default function WorkloadForm() {
           </button>
         </div>
 
-        {result && (
-          <section
-            aria-live="polite"
-            className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-zinc-900"
-          >
-            {/* Placeholder until the full results page (Day 6). */}
-            <h2 className="font-semibold">Quick result</h2>
-            <p className="mt-1 text-sm">
-              Today: <strong>{formatUSD(result.currentCost)}/month</strong>. Optimised:{" "}
-              <strong>{formatUSD(result.optimisedCost)}/month</strong>. That&apos;s{" "}
-              <strong>{formatUSD(result.annualSaving)}</strong> a year.
-            </p>
-          </section>
-        )}
       </form>
+      {result && (
+        <section ref={resultsRef} aria-live="polite" tabIndex={-1} className="outline-none">
+          <Results result={result} />
+        </section>
+      )}
     </div>
   );
 }
