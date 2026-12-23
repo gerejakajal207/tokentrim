@@ -28,7 +28,8 @@ flowchart LR
 3. The reply is checked with Zod and then with the form's own validation (`src/lib/intake/parse.ts`). On any failure the user gets a plain message and the manual form, untouched.
 4. The extracted lines fill the form. Fields the model guessed carry a "guessed" badge until the user edits them. Nothing is calculated until the user presses "Calculate savings".
 5. On "Calculate savings", the form's lines go through the same Zod schema and then the cost engine (`src/lib/engine/`), which runs in the browser: pure TypeScript, no network call. The results page (`src/components/Results.tsx`) only displays the engine's numbers.
-6. _TODO: user enters email; report is saved, email sent, public URL created_
+6. If the user asks for the report by email, the browser sends only the email address and the checked workload to `POST /api/reports` (`src/lib/report/save.ts`). The server validates both with Zod, checks the rate limits (5 saves an hour and 20 a day per IP, 3 emails a day per inbox, failing closed if Redis is down), runs the engine again itself so nobody can store made-up numbers, and saves the workload and result in Supabase. Then it emails a short summary with the share link through Resend. If the email fails, the report is still saved and the link is shown on screen.
+7. `/r/<id>` loads the saved result (cached, since a saved report never changes) and shows it with the same `Results` component, without the email address, and marked `noindex`. Its Open Graph image (`opengraph-image.tsx`) shows the monthly saving, so the link previews well in Slack or on LinkedIn. The id is a random UUID, so links can't be guessed.
 
 ## Cost engine (`src/lib/engine/`)
 

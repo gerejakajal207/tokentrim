@@ -63,3 +63,9 @@ The brief requires at least 8 tests: 5+ on the cost engine (including one provin
 | 44 | `src/lib/report/summary.test.ts` | uses the exact thresholds: over $1,000 for Meterline, under $50 for 'already efficient' | results page: boundaries at exactly $1,000 and $50 |
 | 45 | `src/lib/report/summary.test.ts` | builds one chart bar per lever whose savings match the engine's totals | lever chart: 5 bars, in engine order, adding up to the monthly saving |
 | 46 | `src/lib/format.test.ts` | keeps cents under $100 and rounds to whole dollars above | results page: small bills don't all show as "$0" |
+| 47 | `src/lib/report/save.test.ts` | recomputes the result on the server, stores it, and emails the share link | email capture: server ignores numbers sent by the browser, saves, emails the link |
+| 48 | `src/lib/report/save.test.ts` | rejects a bad email or workload without saving anything | email capture: input validation |
+| 49 | `src/lib/report/save.test.ts` | limits how often one inbox can be emailed | email capture: 3 emails a day per inbox, across IPs |
+| 50 | `src/lib/report/save.test.ts` | is switched off without a database or rate limiter, and fails closed if Redis is down | email capture: fails closed |
+| 51 | `src/lib/report/save.test.ts` | keeps the report and the link if the email fails to send | email capture: Resend failure doesn't lose the report |
+| 52 | `src/lib/report/save.test.ts` | escapes user text in the HTML and includes the link | report email: no HTML injection from workload names |

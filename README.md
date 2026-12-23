@@ -33,8 +33,8 @@ LLM APIs bill by the token, and the tool's whole job is to trim that bill. The n
 | 2 | Plain-English intake: LLM turns a description into workload lines, validated with a schema, guessed fields marked, with a manual fallback | Done |
 | 3 | Deterministic cost engine: downgrade, routing, caching, batch and committed-capacity levers, with no double-counting | Done |
 | 4 | Results page: headline savings, per-line breakdown with reasons, top 3 options, lever chart, Meterline call to action above $1k, honest message under $50 | Done |
-| 5 | Email capture to Supabase, report email via Resend, rate limiting and a daily LLM spend cap | Rate limit and spend cap done; email capture in progress |
-| 6 | Public shareable report URL with a dynamic Open Graph image | In progress |
+| 5 | Email capture to Supabase, report email via Resend, rate limiting and a daily LLM spend cap | Done |
+| 6 | Public shareable report URL with a dynamic Open Graph image | Done |
 
 ---
 
@@ -91,6 +91,10 @@ Open http://localhost:3000.
 3. Add the environment variables below under **Settings → Environment Variables**.
 4. Deploy. Every push to `main` redeploys automatically.
 
+### Database
+
+Run [supabase/migrations/0001_reports.sql](./supabase/migrations/0001_reports.sql) once in the Supabase SQL Editor. It creates the `reports` table with Row Level Security on and no policies, so only the server's secret key can read or write it.
+
 ### Environment variables
 
 Copy `.env.example` to `.env.local` for local development. Never commit `.env.local`. Only variables that start with `NEXT_PUBLIC_` are sent to the browser, so all keys stay on the server.
@@ -104,7 +108,7 @@ Copy `.env.example` to `.env.local` for local development. Never commit `.env.lo
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Yes |
 | `SUPABASE_SERVICE_ROLE_KEY` | Writing leads and reports from server routes | No |
 | `RESEND_API_KEY` | Sending the report email | No |
-| `EMAIL_FROM` | Sender address for the report email | No |
+| `EMAIL_FROM` | Sender address for the report email. With Resend's test sender (`onboarding@resend.dev`), emails only reach the address the Resend account was created with; a verified domain lifts that | No |
 | `UPSTASH_REDIS_REST_URL` | Rate limiting and spend counter | No |
 | `UPSTASH_REDIS_REST_TOKEN` | Rate limiting and spend counter | No |
 
