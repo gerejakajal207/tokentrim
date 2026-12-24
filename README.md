@@ -11,11 +11,10 @@ TokenTrim is a free web app that tells engineering teams how much they could sav
 
 ## Screenshots
 
-<!-- TODO: add at least 3 screenshots before submission (save them in /docs/screenshots) -->
 
-| Workload input | Results | Shared report |
+| Workload input | Results (shared report page) | Shared link preview |
 | --- | --- | --- |
-| _screenshot coming soon_ | _screenshot coming soon_ | _screenshot coming soon_ |
+| ![Workload input form](./docs/screenshots/1-input.png) | ![Savings report](./docs/screenshots/2-results.png) | ![Link preview image of a shared report](./docs/screenshots/3-shared-report-preview.png) |
 
 ---
 
