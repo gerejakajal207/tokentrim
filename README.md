@@ -131,6 +131,7 @@ Copy `.env.example` to `.env.local` for local development. Never commit `.env.lo
 | --- | --- |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | System diagram, data flow, stack choices, cost and latency bounds, scaling |
 | [BUILD_LOG.md](./BUILD_LOG.md) | Daily log of what was built |
+| [DEVLOG.md](./DEVLOG.md) | Technical log: code changes day by day, in commit order |
 | [RETRO.md](./RETRO.md) | Retrospective |
 | [TESTS.md](./TESTS.md) | Every automated test and how to run it |
 | [PRICING_SOURCES.md](./PRICING_SOURCES.md) | Every price used, with its official source |
