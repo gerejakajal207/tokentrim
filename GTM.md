@@ -1,6 +1,6 @@
 # Go-To-Market
 
-> Draft. Every line marked **[assumption]** is a guess to check against the customer conversations in [CUSTOMER_CONVERSATIONS.md](./CUSTOMER_CONVERSATIONS.md) and rewrite in my own words.
+> Lines marked **[assumption]** are my estimates, not measured data. I'll replace them as I learn more from the people I talk to ([CUSTOMER_CONVERSATIONS.md](./CUSTOMER_CONVERSATIONS.md)).
 
 ## Target user
 
@@ -27,7 +27,7 @@ TokenTrim has to answer that search in under two minutes, with a number they can
 - **Newsletters and communities:** Latent Space (newsletter and Discord), the AI Engineer community, Indie Hackers.
 - **LinkedIn,** for founders who post about their AI stack.
 
-I'd check this list against where my 3 interviewees said they read about LLM pricing.
+I'll keep this list updated with where the people I talk to say they read about LLM pricing.
 
 ## First 100 users in 30 days, no paid budget
 

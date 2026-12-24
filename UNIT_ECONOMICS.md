@@ -1,6 +1,6 @@
 # Unit Economics
 
-> Draft. Costs of running TokenTrim come from what's built. Everything about Meterline's revenue and conversion is marked **[assumption]**, because I don't have Meterline's real numbers. Rough numbers beat no numbers.
+> The costs of running TokenTrim come from what I built and measured. Everything about Meterline's revenue and conversion is marked **[assumption]**, because I don't have Meterline's real numbers. Rough numbers beat no numbers.
 
 ## What it costs to make one report
 
